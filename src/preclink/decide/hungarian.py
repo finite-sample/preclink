@@ -9,7 +9,7 @@ class HungarianDecision:
     """Optimal assignment using maximum-weight bipartite matching.
 
     Maximizes total matching score while ensuring each record is matched
-    at most once.
+    at most once. Leaving a record unmatched contributes zero to the total.
 
     Implementation note:
         Uses scipy.optimize.linear_sum_assignment which internally implements
@@ -30,41 +30,27 @@ class HungarianDecision:
         if scored_pairs.empty:
             return scored_pairs
 
-        left_indices = scored_pairs["left_index"].unique()
-        right_indices = scored_pairs["right_index"].unique()
+        left, left_ids = pd.factorize(scored_pairs["left_index"], sort=False)
+        right, right_ids = pd.factorize(scored_pairs["right_index"], sort=False)
+        scores = scored_pairs["score"].to_numpy(dtype=float)
+        if not np.isfinite(scores).all():
+            raise ValueError("Assignment scores must be finite.")
 
-        left_map = {v: i for i, v in enumerate(left_indices)}
-        right_map = {v: i for i, v in enumerate(right_indices)}
+        # Any partial matching can be completed using zero-weight cells.
+        # Only cells backed by an eligible input row become output links.
+        weights = np.zeros((len(left_ids), len(right_ids)))
+        source_rows: dict[tuple[int, int], int] = {}
+        for pos, (i, j, score) in enumerate(zip(left, right, scores, strict=True)):
+            if i < 0 or j < 0 or score < 0:
+                continue
+            if (i, j) not in source_rows or score > weights[i, j]:
+                weights[i, j] = score
+                source_rows[i, j] = pos
 
-        n_left = len(left_indices)
-        n_right = len(right_indices)
-
-        if n_left == 0 or n_right == 0:
-            return scored_pairs.iloc[:0]
-
-        large_cost = 1e10
-        cost_matrix = np.full((n_left, n_right), large_cost)
-
-        for _, row in scored_pairs.iterrows():
-            i = left_map[row["left_index"]]
-            j = right_map[row["right_index"]]
-            cost_matrix[i, j] = 1.0 - row["score"]
-
-        row_ind, col_ind = linear_sum_assignment(cost_matrix)
-
-        matches = []
-        for i, j in zip(row_ind, col_ind, strict=True):
-            if cost_matrix[i, j] < large_cost:
-                left_idx = left_indices[i]
-                right_idx = right_indices[j]
-                match_row = scored_pairs[
-                    (scored_pairs["left_index"] == left_idx)
-                    & (scored_pairs["right_index"] == right_idx)
-                ]
-                if not match_row.empty:
-                    matches.append(match_row.iloc[0])
-
-        if not matches:
-            return scored_pairs.iloc[:0]
-
-        return pd.DataFrame(matches)
+        rows, cols = linear_sum_assignment(weights, maximize=True)
+        selected = [
+            source_rows[pair]
+            for pair in zip(rows, cols, strict=True)
+            if pair in source_rows
+        ]
+        return scored_pairs.iloc[selected]

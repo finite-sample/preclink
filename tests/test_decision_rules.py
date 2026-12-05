@@ -43,6 +43,41 @@ class TestHungarianDecision:
         assert len(left_matched) == len(matches)
         assert len(right_matched) == len(matches)
 
+    @pytest.mark.parametrize(
+        ("third_edge", "expected_rows"),
+        [
+            (("A2", "B1", 0.40), [0]),
+            (("A2", "B2", 0.40), [0, 2]),
+            (("A2", "B1", 0.70), [1, 2]),
+        ],
+    )
+    def test_maximizes_total_with_optional_links(self, third_edge, expected_rows):
+        pairs = pd.DataFrame(
+            [("A1", "B1", 0.99), ("A1", "B2", 0.40), third_edge],
+            columns=["left_index", "right_index", "score"],
+        )
+        pd.testing.assert_frame_equal(
+            HungarianDecision().decide(pairs), pairs.iloc[expected_rows]
+        )
+
+    def test_duplicate_candidates_return_the_highest_scoring_row(self):
+        pairs = pd.DataFrame(
+            {
+                "left_index": [0, 0],
+                "right_index": [1, 1],
+                "score": [0.4, 0.9],
+                "source": ["first", "second"],
+            },
+            index=[5, 5],
+        )
+        pd.testing.assert_frame_equal(
+            HungarianDecision().decide(pairs), pairs.iloc[[1]]
+        )
+
+    def test_can_leave_negative_score_unmatched(self):
+        pairs = pd.DataFrame({"left_index": [0], "right_index": [1], "score": [-0.1]})
+        pd.testing.assert_frame_equal(HungarianDecision().decide(pairs), pairs.iloc[:0])
+
     def test_empty_input(self):
         decision = HungarianDecision()
         empty_df = pd.DataFrame(columns=["left_index", "right_index", "score"])
