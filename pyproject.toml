@@ -5,7 +5,7 @@ build-backend = "uv_build"
 [project]
 name = "preclink"
 version = "1.2.1"
-description = "High-precision record linkage library with multi-pass support"
+description = "High-precision record linkage in Python: a pipeline to block, score and match records across files"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -40,6 +40,7 @@ Homepage = "https://github.com/finite-sample/preclink"
 Documentation = "https://finite-sample.github.io/preclink"
 Repository = "https://github.com/finite-sample/preclink"
 Issues = "https://github.com/finite-sample/preclink/issues"
+Changelog = "https://github.com/finite-sample/preclink/blob/main/CHANGELOG.md"
 
 [tool.uv.build-backend]
 module-name = "preclink"
