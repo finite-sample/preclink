@@ -2,35 +2,57 @@
 
 import pandas as pd
 
-from preclink._typing import column, rows
+from preclink._typing import as_series, column, rows
 
 
 class MarginFilter:
     """Remove ambiguous matches based on score margin.
 
     For each left record, removes the best match if the margin to the
-    second-best match is below the threshold.
+    second-best match is below the threshold. Reciprocal mode requires
+    unique, sufficiently separated first choices on both sides.
     """
 
-    def __init__(self, margin: float) -> None:
+    def __init__(self, margin: float, *, reciprocal: bool = False) -> None:
         """Initialize margin filter.
 
         Args:
             margin: Minimum acceptable margin.
+            reciprocal: Compare with every rival for either endpoint.
         """
         self.margin = margin
+        self.reciprocal = reciprocal
 
     def filter(self, pairs: pd.DataFrame) -> pd.DataFrame:
         """Remove ambiguous matches.
 
         Args:
-            pairs: DataFrame with 'left_index' and 'score' columns.
+            pairs: Scored pairs with left_index and score. Reciprocal mode
+                also needs right_index and the full set of rivals.
 
         Returns:
             Filtered DataFrame with unambiguous matches.
         """
         if pairs.empty:
             return pairs
+
+        if self.reciprocal:
+            scores = column(pairs, "score")
+            keep = scores.notna()
+            # Both directions must see the original competition. A rejected
+            # first choice must never promote a second choice on the other side.
+            for endpoint in ("left_index", "right_index"):
+                ids = column(pairs, endpoint)
+                best = scores.groupby(ids).transform("max")
+                first = scores.eq(best)
+                unique = first.groupby(ids).transform("sum").eq(1)
+                runner_up = as_series(scores.mask(first).groupby(ids).transform("max"))
+                keep &= (
+                    first
+                    & unique
+                    & (runner_up.isna() | (scores >= runner_up + self.margin))
+                )
+            return rows(pairs, keep).copy()
 
         keep_indices = []
 

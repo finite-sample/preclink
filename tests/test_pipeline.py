@@ -179,3 +179,48 @@ class TestLinkageResult:
 
         merged = result.merge_right()
         assert len(merged) == len(exact_match_right)
+
+
+def test_reciprocal_margin_sees_rivals_below_cutoff():
+    left = pd.DataFrame({"name": ["abcde"]})
+    right = pd.DataFrame({"name": ["abcde", "abcdf"]})
+
+    def link(a, b, reciprocal):
+        return (
+            Pipeline()
+            .score([StringComparison("name", algorithm="levenshtein")])
+            .filter(min_score=0.9, margin=0.25, reciprocal=reciprocal)
+            .build()
+            .link(a, b)
+            .matches
+        )
+
+    assert len(link(left, right, False)) == 1
+    assert link(left, right, True).empty
+    assert link(right, left, True).empty
+
+
+def test_reciprocal_blocks_ties_and_never_promotes_an_alternative():
+    from preclink import MarginFilter
+
+    pairs = pd.DataFrame(
+        {
+            "left_index": [1, 2, 2, 3, 4, 5],
+            "right_index": [10, 10, 20, 30, 30, 40],
+            "score": [0.98, 0.96, 0.99, 0.95, 0.95, 0.92],
+        }
+    )
+    # 2 prefers 20, but it is still 1's close competitor for 10.
+    result = MarginFilter(0.04, reciprocal=True).filter(pairs)
+    assert result.index.tolist() == [5]
+    for swapped in (
+        pairs,
+        pairs.rename(
+            columns={"left_index": "right_index", "right_index": "left_index"}
+        ),
+    ):
+        assert MarginFilter(0, reciprocal=True).filter(swapped).index.tolist() == [
+            0,
+            2,
+            5,
+        ]

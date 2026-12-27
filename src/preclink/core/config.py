@@ -68,10 +68,12 @@ class FilterConfig:
     Args:
         min_score: Minimum score threshold.
         margin: Minimum margin for ambiguity removal.
+        reciprocal: Require a unique best match in both directions.
     """
 
     min_score: float = 0.0
     margin: float | None = None
+    reciprocal: bool = False
 
 
 @dataclass(frozen=True)
