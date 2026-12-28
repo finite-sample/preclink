@@ -60,6 +60,19 @@ result = (
 print(result.matches)
 ```
 
+### Require a mutual first choice
+
+Use `.filter(min_score=0.90, margin=0.05, reciprocal=True)` when either side
+can have close alternatives. If two records score 0.91 and 0.89 against
+the same destination, neither wins. The second record still counts as a
+rival even though it falls below 0.90. A tie on either side is rejected
+even with zero margin. A sole candidate has no rival on that side.
+
+Both directions see all candidates in the block. Use unique row indices.
+For a place crosswalk, block on the reviewed geographic group and any
+required distinguishing fields, such as a normalized section number.
+The default filter retains its original one-sided behavior.
+
 ## The 7-Step Pipeline
 
 1. **Preprocess**: Normalize text (unicode, case, whitespace)

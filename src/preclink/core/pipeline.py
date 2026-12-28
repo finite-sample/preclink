@@ -105,17 +105,27 @@ class PipelineBuilder:
         self._score_config = ScoreConfig(comparisons=comparisons)
         return self
 
-    def filter(self, min_score: float = 0.0, margin: float | None = None) -> Self:
+    def filter(
+        self,
+        min_score: float = 0.0,
+        margin: float | None = None,
+        *,
+        reciprocal: bool = False,
+    ) -> Self:
         """Configure filtering stage.
 
         Args:
             min_score: Minimum score threshold.
             margin: Minimum margin for ambiguity removal.
+            reciprocal: Require a unique best pair for both endpoints.
+                Compare margins before applying the minimum score.
 
         Returns:
             Self for method chaining.
         """
-        self._filter_config = FilterConfig(min_score=min_score, margin=margin)
+        self._filter_config = FilterConfig(
+            min_score=min_score, margin=margin, reciprocal=reciprocal
+        )
         return self
 
     def decide(self, method: DecisionMethod = "hungarian") -> Self:
@@ -226,11 +236,17 @@ class Pipeline:
 
         filtered_pairs = scored_pairs.copy()
 
+        if self.filter_config.reciprocal:
+            margin_filter = MarginFilter(
+                self.filter_config.margin or 0.0, reciprocal=True
+            )
+            filtered_pairs = margin_filter.filter(filtered_pairs)
+
         if self.filter_config.min_score > 0:
             threshold_filter = ThresholdFilter(self.filter_config.min_score)
             filtered_pairs = threshold_filter.filter(filtered_pairs)
 
-        if self.filter_config.margin is not None:
+        if self.filter_config.margin is not None and not self.filter_config.reciprocal:
             margin_filter = MarginFilter(self.filter_config.margin)
             filtered_pairs = margin_filter.filter(filtered_pairs)
 

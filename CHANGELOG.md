@@ -9,6 +9,11 @@ that version.
 
 ## Unreleased
 
+### Added
+
+- Optional reciprocal margins compare each proposed match with competitors
+  on both sides before applying the score cutoff.
+
 ## 1.2.1 - 2026-11-21
 
 ### Changed
