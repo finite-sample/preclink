@@ -2,9 +2,6 @@
 
 from typing import TYPE_CHECKING, Self
 
-import pandas as pd
-
-from preclink._typing import DecisionMethod
 from preclink.block.blocker import FieldBlocker, FullBlocker
 from preclink.core.config import (
     BlockConfig,
@@ -24,6 +21,9 @@ from preclink.preprocess.normalizer import CompletenessFilter, TextNormalizer
 from preclink.score.scorer import PairwiseScorer
 
 if TYPE_CHECKING:
+    import pandas as pd
+
+    from preclink._typing import DecisionMethod
     from preclink.block.crosswalk import Crosswalk
     from preclink.score.protocols import Comparison
 
@@ -79,7 +79,7 @@ class PipelineBuilder:
     def block(
         self,
         on: str | list[str],
-        crosswalk: "Crosswalk | dict[str, str] | None" = None,
+        crosswalk: Crosswalk | dict[str, str] | None = None,
     ) -> Self:
         """Configure blocking stage.
 
@@ -93,7 +93,7 @@ class PipelineBuilder:
         self._block_config = BlockConfig(on=on, crosswalk=crosswalk)
         return self
 
-    def score(self, comparisons: list["Comparison"]) -> Self:
+    def score(self, comparisons: list[Comparison]) -> Self:
         """Configure scoring stage.
 
         Args:
@@ -140,7 +140,7 @@ class PipelineBuilder:
         self._decide_config = DecideConfig(method=method)
         return self
 
-    def build(self) -> "Pipeline":
+    def build(self) -> Pipeline:
         """Build the configured pipeline.
 
         Returns:

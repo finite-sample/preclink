@@ -1,9 +1,12 @@
 """Blocking implementations."""
 
-import pandas as pd
+from typing import TYPE_CHECKING
 
 from preclink._typing import column
 from preclink.block.crosswalk import Crosswalk
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 class FieldBlocker:

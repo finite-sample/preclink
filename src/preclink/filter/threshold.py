@@ -1,8 +1,11 @@
 """Threshold-based filtering."""
 
-import pandas as pd
+from typing import TYPE_CHECKING
 
 from preclink._typing import column, rows
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 class ThresholdFilter:

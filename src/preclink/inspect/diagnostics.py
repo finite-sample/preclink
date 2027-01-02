@@ -1,10 +1,12 @@
 """Diagnostic utilities for linkage inspection."""
 
 from dataclasses import dataclass
-
-import pandas as pd
+from typing import TYPE_CHECKING
 
 from preclink._typing import as_float, column
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 @dataclass

@@ -3,9 +3,8 @@
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from preclink._typing import DecisionMethod, MissingPolicy
-
 if TYPE_CHECKING:
+    from preclink._typing import DecisionMethod, MissingPolicy
     from preclink.block.crosswalk import Crosswalk
     from preclink.score.protocols import Comparison
 
@@ -47,7 +46,7 @@ class BlockConfig:
     """
 
     on: str | list[str]
-    crosswalk: "Crosswalk | dict[str, str] | None" = None
+    crosswalk: Crosswalk | dict[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -58,7 +57,7 @@ class ScoreConfig:
         comparisons: List of comparison operations.
     """
 
-    comparisons: list["Comparison"] = field(default_factory=list)
+    comparisons: list[Comparison] = field(default_factory=list)
 
 
 @dataclass(frozen=True)

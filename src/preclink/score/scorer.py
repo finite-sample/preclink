@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 class PairwiseScorer:
     """Compute pairwise similarity scores for candidate pairs."""
 
-    def __init__(self, comparisons: list["Comparison"]) -> None:
+    def __init__(self, comparisons: list[Comparison]) -> None:
         """Initialize the scorer with comparison operations.
 
         Args:

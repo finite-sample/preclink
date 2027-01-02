@@ -68,7 +68,7 @@ class ClusterDeduplicator:
 
     def __init__(
         self,
-        comparisons: list["Comparison"],
+        comparisons: list[Comparison],
         threshold: float = 0.9,
         margin: float = 0.1,
         timestamp_column: str | None = None,

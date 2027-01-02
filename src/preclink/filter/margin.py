@@ -1,8 +1,11 @@
 """Margin-based ambiguity filtering."""
 
-import pandas as pd
+from typing import TYPE_CHECKING
 
 from preclink._typing import as_series, column, rows
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 class MarginFilter:

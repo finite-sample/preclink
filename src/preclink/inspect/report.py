@@ -1,11 +1,14 @@
 """Inspection report generation."""
 
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import pandas as pd
 
 from preclink._typing import column, rows
-from preclink.inspect.diagnostics import LinkageDiagnostics
+
+if TYPE_CHECKING:
+    from preclink.inspect.diagnostics import LinkageDiagnostics
 
 
 @dataclass

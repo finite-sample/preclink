@@ -1,12 +1,15 @@
 """Result containers for linkage operations."""
 
 from dataclasses import dataclass
-
-import pandas as pd
+from typing import TYPE_CHECKING
 
 from preclink._typing import select
-from preclink.inspect.diagnostics import LinkageDiagnostics
-from preclink.inspect.report import InspectionReport
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+    from preclink.inspect.diagnostics import LinkageDiagnostics
+    from preclink.inspect.report import InspectionReport
 
 
 @dataclass

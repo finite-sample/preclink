@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 
-def _similarity_func(algorithm: StringAlgorithm) -> "Callable[[Any, Any], float]":
+def _similarity_func(algorithm: StringAlgorithm) -> Callable[[Any, Any], float]:
     if algorithm == "jaro_winkler":
         return rf_distance.JaroWinkler.normalized_similarity
     if algorithm == "levenshtein":
@@ -25,7 +25,7 @@ def _similarity_func(algorithm: StringAlgorithm) -> "Callable[[Any, Any], float]
 
 
 def _score_pairs(
-    left: pd.Series, right: pd.Series, score: "Callable[[str, str], float]"
+    left: pd.Series, right: pd.Series, score: Callable[[str, str], float]
 ) -> pd.Series:
     scores = []
     for l_val, r_val in zip(left, right, strict=True):
