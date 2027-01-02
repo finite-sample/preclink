@@ -1,8 +1,10 @@
 """Multi-pass matching strategies."""
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
-from preclink._typing import DecisionMethod
+if TYPE_CHECKING:
+    from preclink._typing import DecisionMethod
 
 
 @dataclass(frozen=True)

@@ -1,8 +1,11 @@
 """Missing value handling."""
 
-import pandas as pd
+from typing import TYPE_CHECKING
 
-from preclink._typing import MissingPolicy
+if TYPE_CHECKING:
+    import pandas as pd
+
+    from preclink._typing import MissingPolicy
 
 
 class MissingHandler:

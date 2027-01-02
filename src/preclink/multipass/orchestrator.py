@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 
 import pandas as pd
 
-from preclink._typing import DecisionMethod
 from preclink.block.blocker import FieldBlocker, FullBlocker
 from preclink.core.result import LinkageResult
 from preclink.decide.greedy import GreedyDecision
@@ -18,6 +17,7 @@ from preclink.preprocess.normalizer import TextNormalizer
 from preclink.score.scorer import PairwiseScorer
 
 if TYPE_CHECKING:
+    from preclink._typing import DecisionMethod
     from preclink.block.crosswalk import Crosswalk
     from preclink.score.protocols import Comparison
 
@@ -34,9 +34,9 @@ class MultiPassOrchestrator:
         left: pd.DataFrame,
         right: pd.DataFrame,
         passes: list[PassConfig] | list[dict[str, float | str]],
-        comparisons: list["Comparison"],
+        comparisons: list[Comparison],
         block_on: str | list[str] | None = None,
-        crosswalk: "Crosswalk | dict[str, str] | None" = None,
+        crosswalk: Crosswalk | dict[str, str] | None = None,
         preprocess: bool = True,
     ) -> LinkageResult:
         """Execute multi-pass linkage.

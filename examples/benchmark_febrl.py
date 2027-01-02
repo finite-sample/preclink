@@ -12,8 +12,6 @@ Requirements: pip install recordlinkage
 import time
 from dataclasses import dataclass
 
-import pandas as pd
-
 try:
     import recordlinkage
     from recordlinkage.datasets import (
@@ -27,8 +25,13 @@ try:
 except ImportError:
     HAS_RECORDLINKAGE = False
 
+from typing import TYPE_CHECKING
+
 from preclink import ExactComparison, Pipeline, PipelineExecutor, StringComparison
 from preclink.multipass import MultiPassOrchestrator, PassConfig
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 @dataclass
